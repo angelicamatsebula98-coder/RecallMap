@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ChevronRight, CircleHelp, FileQuestion, GitBranch, Search, ShieldAlert, Sparkles, Target } from "lucide-react";
+import { ChevronRight, FileQuestion, GitBranch, ShieldAlert, Target } from "lucide-react";
 import { request, send, pretty } from "../api.js";
 import { MasteryControl, Empty } from "../ui.jsx";
 
@@ -8,8 +8,6 @@ export default function Explorer({ graph, concepts, selected, setSelected, versi
   const [gaps, setGaps] = useState(null);
   const [path, setPath] = useState(null);
   const [showQuery, setShowQuery] = useState(false);
-  const [question, setQuestion] = useState("What should I learn before heap trees?");
-  const [answer, setAnswer] = useState(null);
 
   useEffect(() => {
     if (!selected) { setDetail(null); setGaps(null); setPath(null); return; }
@@ -36,7 +34,6 @@ export default function Explorer({ graph, concepts, selected, setSelected, versi
   }, [nodes]);
 
   const setMastery = (id, level) => act(() => request(`/concepts/${id}/mastery`, send("POST", { level })));
-  async function ask(e) { e.preventDefault(); try { setAnswer(await request("/ask", send("POST", { question }))); } catch (err) { setError(err.message); } }
 
   if (!concepts.length) return <Empty>No concepts in this view yet. Add one under Manage, or import a CSV/JSON file.</Empty>;
   return <>
@@ -88,14 +85,10 @@ export default function Explorer({ graph, concepts, selected, setSelected, versi
       </div>
     </section>
 
-    <section className="bottom-grid">
+    <section className="bottom-grid path-only">
       <div className="panel path-panel"><div className="panel-head"><div><span className="eyebrow">STUDY IN THIS ORDER</span><h2>Learning path to {detail?.name}</h2></div><Target size={20} className="accent-icon" /></div>
         <div className="path-list">{(path?.steps || []).map((s, i) => <div className={`path-step ${s.mastery === "confident" ? "done" : ""}`} key={s.id}><span className="step-number">{i + 1}</span><span>{s.name}{s.mastery === "confident" ? " ✓" : s.mastery === "learning" ? " …" : ""}</span>{i < path.steps.length - 1 && <span className="step-line" />}</div>)}</div>
         <small className="source-note">Source: {path?.source}</small></div>
-      <div className="panel assistant-panel"><div className="panel-head"><div><span className="eyebrow">ASK THE GRAPH</span><h2>Study assistant</h2></div><Sparkles size={20} className="accent-icon" /></div>
-        <form onSubmit={ask}><label htmlFor="question">Ask about a concept (no AI model: answers are read from Relate)</label><div className="ask-box"><input id="question" value={question} maxLength={500} onChange={(e) => setQuestion(e.target.value)} /><button type="submit"><Search size={16} /> Ask</button></div></form>
-        {answer ? <div className="answer" aria-live="polite"><div className="answer-title"><Sparkles size={14} /> Graph-grounded response</div><p>{answer.answer}</p><small>Evidence: {answer.evidence?.relatedCount ?? "—"} relationships · {answer.evidence?.questionCount ?? "—"} linked questions · {answer.evidence?.gapCount ?? "—"} gaps</small></div> : <div className="suggestion"><CircleHelp size={15} /> Try: “What should I learn before heap trees?”</div>}
-      </div>
     </section>
   </>;
 }

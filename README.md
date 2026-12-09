@@ -31,6 +31,7 @@ What each feature asks the graph:
 | Study Plan | exam frequency, count of unfinished dependents (`PREREQUISITE_FOR*`) and open prerequisites, then a prerequisite-safe ordering |
 | Loop check | a path query from the new target back to the new source before any edge is written |
 | Module progress | `CONTAINS` plus mastery counts per module |
+| AI study coach | keyword intent recognition over the same gap, exam-map, plan and overview queries; every number comes from the graph |
 | Import | one transaction; a preview runs it and rolls back |
 
 ## Setup and run
@@ -70,8 +71,12 @@ Or run `start-recallmap.bat`, which starts both and opens the page. Port 3002 is
 
 Pages: Dashboard (module progress), Knowledge graph, Exam mapper (rankings and past-paper CRUD), Study plan, Manage (modules and concepts), Import (CSV/JSON with preview).
 
+**Working in more than one module.** Click **New module** in the top bar (or on the Dashboard) to create a separate knowledge graph, then add concepts under Manage or import a CSV/JSON file into it. The module filter in the top bar scopes the dashboard, knowledge graph, exam mapper, study plan, Manage and Import. Prerequisites can still point across modules: when a concept in one module needs a concept in another, it appears as a dashed node and as a gap. Every dashboard and coach answer respects the selected module.
+
+**AI study coach.** The floating **AI study coach** (bottom right) is a chatbox over your graph. It recognises questions about exam readiness, strengths, weak spots, prerequisites, past-paper frequency, the study plan and general graph questions, then answers from parameterised Relate queries. It also understands module names in the question (for example "Am I ready for the Java OOP exam?") and can jump to a concept from a suggestion chip. There is no external model or API key: answers are deterministic and cite the store, node count and relationship count.
+
 ```bash
-npm test               # 46 tests against real temporary Relate stores
+npm test               # 62 tests against real temporary Relate stores
 npm run seed           # additive: adds missing demo nodes, keeps all other data
 npm run seed:reset     # DESTRUCTIVE: wipes the store, then reseeds
 ```
@@ -98,7 +103,7 @@ relate --database ./data/recallmap.rl --read-only "MATCH (a:Concept)-[:PREREQUIS
 ## Judging notes
 
 - GitHub topic required by the hackathon: `relate` (set it under the repository's About settings).
-- All demo content is synthetic and labelled as such. There is no LLM: the Study Assistant reads answers from Relate by keyword match and says so.
+- All demo content is synthetic and labelled as such. There is no LLM: the AI study coach recognises keywords and answers by running parameterised Cypher, so it cannot invent a concept or a score.
 - Limits: gap, path and plan traversals walk chains up to 8 links deep; the loop check walks 25. Deleting a concept leaves exam questions in place with that link removed. Deleting a module deletes its concepts, questions and notes.
-- Not implemented: authentication, multiple users, drag-to-arrange graph. Not deployed.
+- Single-user local deployment: Apache serves the built app at `http://localhost/Recall_Map/` and proxies the API to Express on port 3002. No authentication, multiple users or internet hosting.
 - Demo script: see `DEMO.md`.

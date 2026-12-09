@@ -5,7 +5,7 @@ const API = `${import.meta.env.BASE_URL}api`;
 export async function request(path, options) {
   let response;
   try { response = await fetch(`${API}${path}`, { headers: { "Content-Type": "application/json" }, ...options }); }
-  catch { throw new Error("Cannot reach the RecallMap API on port 3001. Is the server running?"); }
+  catch { throw new Error("Cannot reach the RecallMap API. Is the server running?"); }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
   return data;

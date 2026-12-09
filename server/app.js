@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { ValidationError } from "./errors.js";
+import { createAssistant } from "./assistant.js";
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -15,6 +16,7 @@ const body = (req) => (req.body && typeof req.body === "object" && !Array.isArra
 /** Builds the Express app around a graph store. The React app only ever talks to these REST routes. */
 export function createApp(graph) {
   const app = express();
+  const assistant = createAssistant(graph);
   app.use(cors());
   app.use(express.json({ limit: "700kb" }));
 
@@ -61,6 +63,19 @@ export function createApp(graph) {
     if (!question) throw new ValidationError("Enter a question first.");
     if (question.length > 500) throw new ValidationError("Keep your question under 500 characters.");
     res.json(graph.askGraph(question));
+  });
+
+  // Graph-grounded AI study coach: keyword intent recognition plus parameterised Relate queries.
+  app.post("/api/assistant", (req, res) => {
+    const b = body(req);
+    const message = String(b.message || "").trim();
+    if (!message) throw new ValidationError("Enter a question first.");
+    if (message.length > 500) throw new ValidationError("Keep your question under 500 characters.");
+    res.json(assistant.answer({
+      message,
+      subjectId: b.subjectId ? validId(String(b.subjectId), "module id") : null,
+      conceptId: b.conceptId ? validId(String(b.conceptId), "concept id") : null
+    }));
   });
 
   app.use("/api", (_req, res) => res.status(404).json({ error: "Unknown API route." }));

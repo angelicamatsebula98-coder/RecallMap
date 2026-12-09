@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Brain, FileUp, GitBranch, ListChecks, Settings2, Target } from "lucide-react";
-import { request } from "./api.js";
+import { Activity, Brain, FileUp, GitBranch, ListChecks, Plus, Settings2, Target } from "lucide-react";
+import { request, send } from "./api.js";
+import Assistant from "./Assistant.jsx";
+import { SubjectForm } from "./forms.jsx";
 import Dashboard from "./views/Dashboard.jsx";
 import Explorer from "./views/Explorer.jsx";
 import ExamMapper from "./views/ExamMapper.jsx";
@@ -32,6 +34,7 @@ export default function App() {
   const [online, setOnline] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [newModule, setNewModule] = useState(false);
 
   const qs = subject ? `?subject=${subject}` : "";
   const load = useCallback(async () => {
@@ -52,10 +55,20 @@ export default function App() {
 
   /** Runs a write, reloads everything, reports problems in the banner. Never throws. */
   const act = useCallback(async (fn, okMessage) => {
-    try { await fn(); await load(); if (okMessage) setNotice(okMessage); setError(""); }
-    catch (e) { setError(e.message); }
+    try { await fn(); await load(); if (okMessage) setNotice(okMessage); setError(""); return true; }
+    catch (e) { setError(e.message); return false; }
   }, [load]);
   const openConcept = (id) => { setSelected(id); setView("graph"); };
+
+  /** Creates a module, scopes the whole workspace to it, and drops the user on Manage to add topics. */
+  const saveModule = async (data) => {
+    const ok = await act(async () => {
+      const created = await request("/subjects", send("POST", data));
+      setSubject(created.id);
+      setView("manage");
+    }, "Module created. Add concepts or import a CSV/JSON file into it.");
+    if (ok) setNewModule(false);
+  };
 
   const [title, subtitle] = TITLES[view];
   return <div className="shell">
@@ -70,19 +83,24 @@ export default function App() {
     <main className="main">
       <header className="topbar"><div><span className="eyebrow">LEARNING WORKSPACE</span><h1>{title}</h1><p>{subtitle}</p></div>
         <div className="top-actions"><label className="module-select"><span className="sr-only">Module filter</span>
-          <select value={subject || ""} onChange={(e) => setSubject(e.target.value || null)} aria-label="Module filter"><option value="">All modules</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label></div></header>
+          <select value={subject || ""} onChange={(e) => setSubject(e.target.value || null)} aria-label="Module filter"><option value="">All modules</option>{subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+          <button className="primary-sm" onClick={() => setNewModule(true)}><Plus size={15} /> New module</button>
+        </div></header>
 
       {error && <div className="error-banner" role="alert">{error}<button onClick={() => setError("")}>Dismiss</button></div>}
       {notice && <div className="notice" role="status">{notice}</div>}
       {loading ? <div className="loading">Connecting to your Relate knowledge graph…</div> : <>
-        {view === "dashboard" && <Dashboard overview={overview} subjects={subjects} subject={subject} setSubject={setSubject} version={version} openConcept={openConcept} goto={setView} />}
+        {view === "dashboard" && <Dashboard overview={overview} subjects={subjects} subject={subject} setSubject={setSubject} version={version} openConcept={openConcept} goto={setView} onCreateModule={() => setNewModule(true)} />}
         {view === "graph" && <Explorer graph={graph} concepts={allConcepts} selected={selected} setSelected={setSelected} version={version} act={act} setError={setError} />}
         {view === "exams" && <ExamMapper subjects={subjects} concepts={allConcepts} subject={subject} version={version} act={act} openConcept={openConcept} />}
         {view === "plan" && <StudyPlan subject={subject} version={version} act={act} openConcept={openConcept} />}
         {view === "manage" && <Manage subjects={subjects} concepts={concepts} allConcepts={allConcepts} subject={subject} setSubject={setSubject} act={act} />}
         {view === "import" && <ImportView subjects={subjects} subject={subject} act={act} />}
-        <footer>RecallMap · Powered by <b>Relate</b> · Demo data is synthetic. No AI model is used.</footer>
+        <footer>RecallMap · Powered by <b>Relate</b> · AI coach runs locally · Demo data is synthetic.</footer>
       </>}
     </main>
+
+    <Assistant subjects={subjects} subject={subject} selected={selected} openConcept={openConcept} />
+    {newModule && <SubjectForm initial={null} onSave={saveModule} onClose={() => setNewModule(false)} />}
   </div>;
 }

@@ -82,4 +82,15 @@ describe("REST API", () => {
     expect((await (await fetch(`${base}/api/concepts?subject=ds`)).json()).find((c) => c.name === "Queues").source).toBe("import: q.json");
     expect((await post("/api/import/preview", { format: "json", content: "{bad", subjectId: "ds" })).status).toBe(400);
   });
+  it("POST /api/assistant answers from Relate and validates input", async () => {
+    const res = await post("/api/assistant", { message: "Am I ready for the exam?", subjectId: "ds" });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.intent).toBe("readiness");
+    expect(body.subject.id).toBe("ds");
+    expect(body.answer).toContain("Data Structures");
+    expect(body.evidence.store).toBe("data/recallmap.rl");
+    expect((await post("/api/assistant", { message: "" })).status).toBe(400);
+    expect((await post("/api/assistant", { message: "Explain", subjectId: "bad id!" })).status).toBe(400);
+  });
 });
