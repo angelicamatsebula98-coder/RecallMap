@@ -1,5 +1,7 @@
 # 2-minute demo script
 
+Open http://localhost/Recall_Map/ (start it with `start-recallmap.bat` or `npm run serve` plus Apache). The API and the single-file Relate store are already running for this walkthrough.
+
 1. **0:00 Problem (10s).** "Students learn topics in isolation and find missing foundations at exam time. RecallMap puts each module in a Relate graph."
 2. **0:10 Dashboard (15s).** Show module progress bars (Data Structures, Java OOP). "Everything here is read from one file, `data/recallmap.rl`."
 3. **0:25 Gap detection (30s).** Knowledge graph, click **Heap Trees**. "Four missing prerequisites, deepest first, with the chain for each, and the exam questions at risk." Click *Show the Cypher query*.
