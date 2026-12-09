@@ -20,7 +20,7 @@ afterEach(() => {
 
 const ask = (message, extra = {}) => assistant.answer({ message, ...extra });
 
-describe("AI study coach: intent recognition", () => {
+describe("Graph study coach: intent recognition", () => {
   it("assesses readiness with graph evidence", () => {
     const r = ask("Am I ready for the exam?");
     expect(r.intent).toBe("readiness");
@@ -134,7 +134,7 @@ describe("AI study coach: intent recognition", () => {
   });
 });
 
-describe("AI study coach: persistence after reopening the store", () => {
+describe("Graph study coach: persistence after reopening the store", () => {
   it("keeps a new module, its concepts and mastery across a reopen", () => {
     const module = graph.createSubject({ name: "Networks", description: "Computer networking" });
     const concept = graph.addConcept({ name: "OSI Model", description: "Seven layers of networking.", level: "Beginner", subjectId: module.id });

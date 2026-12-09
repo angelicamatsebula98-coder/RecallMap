@@ -59,13 +59,13 @@ export default function Assistant({ subjects, subject, selected, openConcept }) 
 
   if (!open) {
     return <button className="coach-fab" type="button" onClick={() => setOpen(true)} aria-expanded="false" aria-controls="coach-panel">
-      <Bot size={19} /><span>AI study coach</span>
+      <Bot size={19} /><span>Graph study coach</span>
     </button>;
   }
 
-  return <aside className="coach-panel" id="coach-panel" aria-label="AI study coach">
+  return <aside className="coach-panel" id="coach-panel" aria-label="Graph study coach">
     <header className="coach-head">
-      <div><span className="coach-eyebrow"><Sparkles size={12} /> GRAPH-GROUNDED</span><h2>AI study coach</h2></div>
+      <div><span className="coach-eyebrow"><Sparkles size={12} /> GRAPH-GROUNDED</span><h2>Graph study coach</h2></div>
       <div className="coach-head-actions">
         <button type="button" className="coach-icon" onClick={() => setMessages([])} aria-label="Start a new chat" title="New chat"><RotateCcw size={15} /></button>
         <button type="button" className="coach-icon" onClick={() => setOpen(false)} aria-label="Close study coach"><X size={17} /></button>

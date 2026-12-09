@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "author": "RecallMap",
+  "recallmapWorkId": "RM-2026-7F3A9C2E",
   "description": "A connected learning knowledge graph powered by Relate.",
   "scripts": {
     "start": "concurrently \"npm:server\" \"npm:client\"",

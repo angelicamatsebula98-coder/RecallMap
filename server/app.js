@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import { ValidationError } from "./errors.js";
 import { createAssistant } from "./assistant.js";
+import { LICENSE, OWNER, WORK_ID } from "../shared/ownership.js";
 
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
@@ -19,8 +20,15 @@ export function createApp(graph) {
   const assistant = createAssistant(graph);
   app.use(cors());
   app.use(express.json({ limit: "700kb" }));
+  // Ownership marker on every API response. This identifies the original deployment;
+  // it is attribution, not an access control or a secret.
+  app.use((_req, res, next) => {
+    res.set("X-RecallMap-Work-ID", WORK_ID);
+    res.set("X-RecallMap-License", LICENSE);
+    next();
+  });
 
-  app.get("/api/health", (_req, res) => res.json({ ok: true, database: "Relate (embedded)", store: "data/recallmap.rl", ...graph.counts() }));
+  app.get("/api/health", (_req, res) => res.json({ ok: true, database: "Relate (embedded)", store: "data/recallmap.rl", owner: OWNER, workId: WORK_ID, license: LICENSE, ...graph.counts() }));
 
   // modules
   app.get("/api/subjects", (_req, res) => res.json(graph.listSubjects()));

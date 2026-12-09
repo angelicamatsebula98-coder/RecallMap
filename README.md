@@ -31,7 +31,7 @@ What each feature asks the graph:
 | Study Plan | exam frequency, count of unfinished dependents (`PREREQUISITE_FOR*`) and open prerequisites, then a prerequisite-safe ordering |
 | Loop check | a path query from the new target back to the new source before any edge is written |
 | Module progress | `CONTAINS` plus mastery counts per module |
-| AI study coach | keyword intent recognition over the same gap, exam-map, plan and overview queries; every number comes from the graph |
+| Graph study coach | keyword intent recognition over the same gap, exam-map, plan and overview queries; every number comes from the graph |
 | Import | one transaction; a preview runs it and rolls back |
 
 ## Setup and run
@@ -71,9 +71,9 @@ Or run `start-recallmap.bat`, which starts both and opens the page. Port 3002 is
 
 Pages: Dashboard (module progress), Knowledge graph, Exam mapper (rankings and past-paper CRUD), Study plan, Manage (modules and concepts), Import (CSV/JSON with preview).
 
-**Working in more than one module.** Click **New module** in the top bar (or on the Dashboard) to create a separate knowledge graph, then add concepts under Manage or import a CSV/JSON file into it. The module filter in the top bar scopes the dashboard, knowledge graph, exam mapper, study plan, Manage and Import. Prerequisites can still point across modules: when a concept in one module needs a concept in another, it appears as a dashed node and as a gap. Every dashboard and coach answer respects the selected module.
+**Working in more than one module.** Click **New module** in the top bar (or on the Dashboard) to create a separate knowledge graph, then add concepts under Manage or import a CSV/JSON file into it. A new module starts as an empty container: it creates only a `Subject` node. The graph itself is built when you add `Concept` nodes, link prerequisites and attach `ExamQuestion` nodes. The Manage page shows this onboarding when a module has no concepts yet. The module filter in the top bar scopes the dashboard, knowledge graph, exam mapper, study plan, Manage and Import. Prerequisites can still point across modules: when a concept in one module needs a concept in another, it appears as a dashed node and as a gap. Every dashboard and coach answer respects the selected module.
 
-**AI study coach.** The floating **AI study coach** (bottom right) is a chatbox over your graph. It recognises questions about exam readiness, strengths, weak spots, prerequisites, past-paper frequency, the study plan and general graph questions, then answers from parameterised Relate queries. It also understands module names in the question (for example "Am I ready for the Java OOP exam?") and can jump to a concept from a suggestion chip. There is no external model or API key: answers are deterministic and cite the store, node count and relationship count.
+**Graph study coach.** The floating **Graph study coach** (bottom right) is a chatbox over your graph. It recognises questions about exam readiness, strengths, weak spots, prerequisites, past-paper frequency, the study plan and general graph questions, then answers from parameterised Relate queries. It also understands module names in the question (for example "Am I ready for the Java OOP exam?") and can jump to a concept from a suggestion chip. There is no external model or API key: answers are deterministic and cite the store, node count and relationship count.
 
 ```bash
 npm test               # 62 tests against real temporary Relate stores
@@ -100,10 +100,16 @@ relate --database ./data/recallmap.rl --read-only "MATCH (n) RETURN labels(n) AS
 relate --database ./data/recallmap.rl --read-only "MATCH (a:Concept)-[:PREREQUISITE_FOR]->(b:Concept) RETURN a.name, b.name"
 ```
 
+## Ownership and license
+
+RecallMap is original work by the RecallMap author, first published in 2026 under the MIT license (`LICENSE`). The stable Work ID **RM-2026-7F3A9C2E** appears in the app footer, in `index.html` metadata, on every API response as `X-RecallMap-Work-ID`, and in `/api/health`. Keep the `LICENSE`, `NOTICE` and visible footer attribution when you deploy or fork the project.
+
+This is attribution, not technical copy protection. A public web app can always be copied; the MIT notice, the public commit history and the Work ID are what establish authorship. Do not add an access-key gate to a hackathon submission: judges must be able to clone and run it without asking you for anything.
+
 ## Judging notes
 
 - GitHub topic required by the hackathon: `relate` (set it under the repository's About settings).
-- All demo content is synthetic and labelled as such. There is no LLM: the AI study coach recognises keywords and answers by running parameterised Cypher, so it cannot invent a concept or a score.
+- All demo content is synthetic and labelled as such. There is no LLM: the Graph study coach recognises keywords and answers by running parameterised Cypher, so it cannot invent a concept or a score.
 - Limits: gap, path and plan traversals walk chains up to 8 links deep; the loop check walks 25. Deleting a concept leaves exam questions in place with that link removed. Deleting a module deletes its concepts, questions and notes.
 - Single-user local deployment: Apache serves the built app at `http://localhost/Recall_Map/` and proxies the API to Express on port 3002. No authentication, multiple users or internet hosting.
 - Demo script: see `DEMO.md`.

@@ -208,7 +208,7 @@ export function createAssistant(graph) {
     const r = buildReport(scope);
     const where = scopeLabel(scope);
     if (!r.overview.concepts) {
-      return reply("readiness", `There are no concepts${where} yet. Create a module and add concepts, or import a CSV/JSON file, then ask me again.`, {
+      return reply("readiness", `There are no concepts${where} yet. Add concepts under Manage, or import a CSV/JSON file, then ask me again.`, {
         scope,
         chips: [
           { label: "How do I add a module?", message: "How do I add another module?" },

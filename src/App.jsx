@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Activity, Brain, FileUp, GitBranch, ListChecks, Plus, Settings2, Target } from "lucide-react";
 import { request, send } from "./api.js";
+import { NOTICE, WORK_ID } from "../shared/ownership.js";
 import Assistant from "./Assistant.jsx";
 import { SubjectForm } from "./forms.jsx";
 import Dashboard from "./views/Dashboard.jsx";
@@ -77,7 +78,7 @@ export default function App() {
       <nav aria-label="Pages"><div className="nav-label">WORKSPACE</div>
         {NAV.map(([key, label, Icon]) => <button key={key} className={`nav-item ${view === key ? "active" : ""}`} aria-current={view === key ? "page" : undefined} onClick={() => setView(key)}><Icon size={17} />{label}</button>)}
       </nav>
-      <div className="sidebar-bottom"><div className="relate-mark"><span className={`dot ${online ? "" : "off"}`} /> {online ? "Relate store connected" : "API offline"}</div><small>data/recallmap.rl · demo data is synthetic</small></div>
+      <div className="sidebar-bottom"><div className="relate-mark"><span className={`dot ${online ? "" : "off"}`} /> {online ? "Relate store connected" : "API offline"}</div><small>data/recallmap.rl · demo data is synthetic</small><small className="ownership-id" title={`Original work · Work ID ${WORK_ID}`}>© 2026 RecallMap · {WORK_ID}</small></div>
     </aside>
 
     <main className="main">
@@ -94,9 +95,9 @@ export default function App() {
         {view === "graph" && <Explorer graph={graph} concepts={allConcepts} selected={selected} setSelected={setSelected} version={version} act={act} setError={setError} />}
         {view === "exams" && <ExamMapper subjects={subjects} concepts={allConcepts} subject={subject} version={version} act={act} openConcept={openConcept} />}
         {view === "plan" && <StudyPlan subject={subject} version={version} act={act} openConcept={openConcept} />}
-        {view === "manage" && <Manage subjects={subjects} concepts={concepts} allConcepts={allConcepts} subject={subject} setSubject={setSubject} act={act} />}
+        {view === "manage" && <Manage subjects={subjects} concepts={concepts} allConcepts={allConcepts} subject={subject} setSubject={setSubject} act={act} goto={setView} />}
         {view === "import" && <ImportView subjects={subjects} subject={subject} act={act} />}
-        <footer>RecallMap · Powered by <b>Relate</b> · AI coach runs locally · Demo data is synthetic.</footer>
+        <footer><span>RecallMap · Powered by <b>Relate</b> · Graph coach runs locally · Demo data is synthetic.</span><small className="ownership">{NOTICE}</small></footer>
       </>}
     </main>
 

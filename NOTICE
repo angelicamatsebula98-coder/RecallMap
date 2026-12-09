@@ -1,0 +1,18 @@
+RecallMap — original work
+Copyright (c) 2026 RecallMap.
+Work ID: RM-2026-7F3A9C2E
+License: MIT (see LICENSE)
+
+RecallMap was created for the Relate by Neo4j Hackathon. The application,
+schema, seed data, tests and documentation in this repository are the original
+work of the RecallMap author, except for third-party dependencies listed in
+package.json, which keep their own licenses.
+
+If you deploy, fork or present this project, keep this NOTICE, the LICENSE file
+and the visible footer attribution intact. If you see the Work ID above in a
+deployment that removes the attribution, that copy did not come from the
+original repository.
+
+This is a source-available attribution notice, not a technical protection
+mechanism. A public web app can always be copied; the license and the public
+commit history are what establish authorship.
