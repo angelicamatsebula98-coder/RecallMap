@@ -1,0 +1,1 @@
+RecallMap starter source created for the user. Third-party dependencies retain their own licenses; see their respective project pages. Relate is a separate project: https://github.com/relatedb/relate
