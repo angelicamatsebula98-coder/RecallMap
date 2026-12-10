@@ -1,6 +1,33 @@
 # RecallMap
 A multi-module study tool that finds the prerequisites you're missing before the exam, by connecting concepts, prerequisites and past-paper questions in an embedded Relate graph.
 
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Knowledge graph | Graph study coach |
+|---|---|
+| ![Knowledge graph with prerequisite gaps](docs/screenshots/graph.png) | ![Graph coach answering an exam-readiness question](docs/screenshots/coach.png) |
+
+![Exam mapper ranking concepts by past-paper frequency](docs/screenshots/exam-map.png)
+
+## Verify in 60 seconds
+
+```bash
+npm install
+npm test          # expected: 4 files, 62 tests passed
+npm run inspect   # read the Relate store directly (stop the API first)
+npm start         # open http://localhost:5173
+```
+
+`npm run inspect` opens `data/recallmap.rl` read-only and prints node and
+relationship totals, a per-label and per-type breakdown, the modules, and the
+longest prerequisite chain. Relate permits only one writer per store, so stop
+the API before running it (or read the same totals from `/api/health`).
+
+Expected current store: **27 nodes, 62 relationships** — 2 modules, 15 concepts,
+9 past questions, 1 study note. The demo data is **synthetic**; mastery levels
+are set to tell a realistic mid-semester story (5 confident, 5 learning,
+5 not started).
+
 ## Use case
 
 Students revise topics as isolated lists, so they discover too late what a topic depends on, and which of those foundations the exam keeps testing. RecallMap models each module as a graph and answers questions that need several hops: *"For this concept, which prerequisites do I still not know, which past questions are at risk, and what should I study next?"*
@@ -22,6 +49,8 @@ A gap is a transitive prerequisite of the selected concept that you have not mar
 
 Relate API used (checked against the installed package's `index.d.ts`): `Database.open(path)`, `db.connect()`, `conn.query(cypher, params)` with `$parameters` only, `conn.begin()/commit()/rollback()`, `db.checkpoint()`, `db.close()`. The React app never imports Relate; it only calls the Express REST endpoints. All graph logic is parameterised Cypher in `server/graph.js`.
 
+Annotated copies of the four traversals that matter most (gap detection, loop check, exam frequency, priority plan) are in [`docs/CYPHER.md`](docs/CYPHER.md).
+
 What each feature asks the graph:
 
 | Feature | Graph work |
@@ -36,7 +65,7 @@ What each feature asks the graph:
 
 ## Setup and run
 
-Prerequisites: Node.js 18 or later, and npm. The XAMPP deployment also needs XAMPP's Apache.
+Prerequisites: Node.js 20 or 22 LTS recommended (tested on Node 26), and npm. The XAMPP deployment also needs XAMPP's Apache.
 
 ### Quick start (development)
 
@@ -75,8 +104,19 @@ Pages: Dashboard (module progress), Knowledge graph, Exam mapper (rankings and p
 
 **Graph study coach.** The floating **Graph study coach** (bottom right) is a chatbox over your graph. It recognises questions about exam readiness, strengths, weak spots, prerequisites, past-paper frequency, the study plan and general graph questions, then answers from parameterised Relate queries. It also understands module names in the question (for example "Am I ready for the Java OOP exam?") and can jump to a concept from a suggestion chip. There is no external model or API key: answers are deterministic and cite the store, node count and relationship count.
 
+The coach is also a small REST API, so another agent or script can use the same graph-grounded answers:
+
+```bash
+curl -s http://localhost:3002/api/assistant \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Am I ready for the exam?","subjectId":"ds"}'
+```
+
+It returns `intent`, `answer`, `chips` (suggested follow-ups with `message` or `conceptId`) and `evidence` (the query results behind the answer). Valid `intent` values include `readiness`, `strengths`, `weaknesses`, `exam-frequency`, `study-next`, `explain`, `prerequisites` and `help`.
+
 ```bash
 npm test               # 62 tests against real temporary Relate stores
+npm run inspect        # read data/recallmap.rl (stop the API first)
 npm run seed           # additive: adds missing demo nodes, keeps all other data
 npm run seed:reset     # DESTRUCTIVE: wipes the store, then reseeds
 ```
@@ -96,8 +136,7 @@ CSV (choose Concepts or Exam questions in the UI): header `name,description,leve
 `data/recallmap.rl` in this repo. Inspect it read-only (stop the server first, or use a copy):
 
 ```bash
-relate --database ./data/recallmap.rl --read-only "MATCH (n) RETURN labels(n) AS labels, count(n) AS total"
-relate --database ./data/recallmap.rl --read-only "MATCH (a:Concept)-[:PREREQUISITE_FOR]->(b:Concept) RETURN a.name, b.name"
+npm run inspect        # totals, node/relationship breakdown, modules, longest chain
 ```
 
 ## Ownership and license
@@ -113,3 +152,5 @@ This is attribution, not technical copy protection. A public web app can always 
 - Limits: gap, path and plan traversals walk chains up to 8 links deep; the loop check walks 25. Deleting a concept leaves exam questions in place with that link removed. Deleting a module deletes its concepts, questions and notes.
 - Single-user local deployment: Apache serves the built app at `http://localhost/Recall_Map/` and proxies the API to Express on port 3002. No authentication, multiple users or internet hosting.
 - Demo script: see `DEMO.md`.
+- `npm audit` reports 6 advisories, all in **dev-only** tooling (`vitest` and the old `vite`/`esbuild` copies it nests). `npm audit --omit=dev` reports **0 vulnerabilities**; none of that tooling is shipped or reachable at runtime.
+- `npm install` on npm 11 warns that 4 install scripts are not on the `allowScripts` list. Nothing is missing: `esbuild` and `koffi` ship prebuilt binaries as optional packages, so build and tests work without those scripts.
